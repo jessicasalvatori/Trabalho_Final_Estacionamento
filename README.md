@@ -1,127 +1,132 @@
-Trabalho Final - 2026/2
-Programação de Software Aplicado
+# Sistema de Controle de Estacionamento
 
-A) Data de entrega e apresentações: 30/11/2026
+Trabalho Final da disciplina de **Programação de Software Aplicado — 2026/2**.
 
-B) Objetivo:
-O objetivo é consolidar o conhecimento sobre conceitos e construção de sistemas web (cliente-servidor e serviços)
-empresariais orientados a objetos em arquiteturas cliente-servidor através da exploração dos tópicos discutidos na
-disciplina de Programação de Software Aplicado.
+**Data de entrega e apresentação:** 30/11/2026.
 
-C) Enunciado do problema:
+## Objetivo
 
-Estamos interessados em um sistema de informação para o controle do estacionamento pago de centros comerciais
-cujo funcionamento se baseia em cancelas.
-O sistema deve permitir o seguintes caso de uso por parte da cancela de entrada:
+Desenvolver um sistema web orientado a objetos para o controle de um estacionamento pago de centros comerciais, com funcionamento baseado em cancelas.
 
-• Emissão de ticket de estacionamento, contendo um código (passível de transformação para código de barras
-ou qr-code), placa do automóvel e data/horário de entrada do automóvel.
-O sistema deve permitir o seguinte caso de uso por parte da cancela de saída:
+O projeto busca consolidar conceitos de sistemas cliente-servidor, serviços web, orientação a objetos e arquitetura multicamada.
 
-• Validação de ticket para liberação da cancela. O sistema deve receber o código do ticket ou placa do veículo
-e verificar se ele está liberado a fim da cancela ser aberta.
+## Funcionalidades exigidas
 
-O sistema deve permitir os seguintes casos de uso por parte do operador do caixa de cobrança através de uma
-interface gráfica de usuário:
+### Cancela de entrada
 
-• Cálculo do valor a ser pago para a liberação de ticket no guichê de pagamento. O cálculo do valor é realizado
-de acordo com as seguintes regras:
+- Emitir um ticket de estacionamento contendo:
+  - Código único, passível de conversão em código de barras ou QR Code.
+  - Placa do automóvel.
+  - Data e horário de entrada.
 
-o 15 minutos de cortesia. Se o ticket for utilizado para liberação da cancela dentro do período de 15
-minutos após a entrada, o sistema deve liberar a saída, sem a necessidade de efetuar a validação
-via pagamento.
+### Cancela de saída
 
-o Até 1 hora (inclusive) de permanência: o valor é fixo, sendo atualmente de R$ 15,00.
+- Receber o código do ticket ou a placa do veículo.
+- Verificar se o ticket está liberado.
+- Autorizar a abertura da cancela quando a saída estiver permitida.
 
-o Acima de 1 hora: o valor é de R$4,50 acrescido a cada parcela de hora extra (inclusive).
+### Caixa de cobrança
 
-• Liberação de ticket com pagamento. Após o recebimento do valor devido, o funcionário do guichê solicita ao
-sistema a liberação do ticket.
+Disponibilizar uma interface gráfica para:
 
-O sistema deve possuir também um módulo gerencial via interface gráfica de usuário que permita obter as seguintes
-informações relativas ao uso do estacionamento:
+- Consultar o valor devido pelo ticket.
+- Liberar o ticket após o recebimento do pagamento.
 
-• Valor total recebido de pagamentos de estadia no estacionamento. Filtros de busca: por dia e por mês.
+#### Regras de cobrança
 
-• Número de tickets cortesia. Filtros de busca: por dia e por mês.
+| Tempo de permanência | Regra |
+| --- | --- |
+| Até 15 minutos, inclusive | Cortesia: saída liberada sem pagamento |
+| Acima de 15 minutos e até 1 hora, inclusive | Valor fixo de R$ 15,00 |
+| Acima de 1 hora | R$ 15,00 acrescidos de R$ 4,50 por hora extra ou fração |
 
-IMPORTANTE: O sistema deve implementar a lógica de controle utilizada pelas cancelas através de um serviço web.
-Ou seja, as funções de negócio que uma cancela necessita acessar para seu funcionamento são endpoints de um
-serviço web. As demais funcionalidades são de escolha do grupo como serão implementadas.
+A cortesia deve ser verificada no momento da utilização do ticket na cancela de saída.
 
-D) Requisitos:
-Os seguintes itens são obrigatórios na implementação do sistema:
+### Módulo gerencial
 
-• Arquitetura com separação de responsabilidades.
+Disponibilizar uma interface gráfica para consultar:
 
-• Uso dos padrões de projeto explorados na disciplina de Programação de Software Aplicado sendo
-obrigatoriamente:
+- Valor total recebido pelos pagamentos de estadia.
+- Número de tickets utilizados como cortesia.
 
-o Uso do padrão “MVC” na camada de apresentação (CSR ou SSR, à escolha do grupo);
-o Uso do padrão “Domain Model” na camada de domínio;
-o Uso do padrão “Repository” na camada de persistência.
+Ambas as consultas devem permitir filtros por **dia** e por **mês**.
 
-• O grupo poderá utilizar outros padrões que julgar necessário para atender os requisitos da aplicação.
+## Serviço web
 
-• Persistência em base de dados relacional.
+As funções de negócio utilizadas pelas cancelas devem ser disponibilizadas por meio de endpoints de um serviço web, incluindo:
 
-• A camada de persistência deve ser implementada utilizando um mapeador objeto-relacional.
+- Emissão de tickets.
+- Validação de tickets para saída.
 
-• Tratamento correto do encapsulamento de exceções entre as camadas.
+A implementação das demais funcionalidades fica a critério do grupo.
 
-• A base de dados deverá ter sido previamente populada com valores necessários para a apresentação
-das funcionalidades. Um script de carda com os dados necessários deverá ser entregue de forma
-conjunta com os demais códigos da aplicação.
+## Requisitos técnicos
 
-E) Desenvolvimento, apresentação e avaliação do trabalho:
+- Arquitetura com separação de responsabilidades.
+- Aplicação dos padrões:
+  - **MVC** na camada de apresentação, com CSR ou SSR.
+  - **Domain Model** na camada de domínio.
+  - **Repository** na camada de persistência.
+- Persistência em banco de dados relacional.
+- Uso de mapeador objeto-relacional (ORM).
+- Tratamento e encapsulamento adequados de exceções entre as camadas.
+- Modelagem orientada a objetos, com encapsulamento e relações adequadas entre as classes.
+- Banco de dados previamente populado para a apresentação.
+- Script de carga dos dados entregue com o código-fonte.
 
-• O trabalho pode ser realizado individualmente ou em grupos de, no máximo, 3 alunos.
+Outros padrões de projeto podem ser utilizados conforme a necessidade da aplicação.
 
-• Os trabalhos serão apresentados no laboratório. Durante a apresentação, TODOS os alunos devem estar
-presentes e aptos a responder às perguntas. Respostas insatisfatórias por um aluno ou a sua ausência
-acarretarão descontos na nota final.
+## Documentação obrigatória
 
-• A apresentação do trabalho é de inteira responsabilidade dos alunos (configuração da máquina, do
-ambiente de software, base de dados, etc.) e o código-fonte utilizado deverá ser o mesmo entregue ao
-professor. É tarefa do grupo garantir que o sistema esteja apto a ser executado no dia da apresentação.
+### Diagrama de classes
 
-• Sistemas que não consigam ser executados ou apresentados no dia da apresentação receberão nota
-zero.
+- Classes agrupadas em pacotes conforme a arquitetura do sistema.
+- Documentação textual indicando onde os padrões de projeto foram aplicados.
 
-• Mensagens de erro apresentadas durante a execução do programa, mesmo que a aplicação não pare de
-executar, serão consideradas como erros de execução, e acarretarão descontos na nota do trabalho.
+### Diagrama do banco de dados
 
-• Em caso de erro de sintaxe (compilação), o peso final do trabalho será valorado em zero.
+- Representação da estrutura relacional utilizada pelo sistema.
 
-• Em caso de erro de semântica (conteúdo), o peso final do trabalho sofrerá uma redução.
+Os diagramas devem ser entregues como imagens legíveis, com resolução suficiente. Não serão aceitos apenas os arquivos originais das ferramentas de modelagem.
 
-• Os trabalhos serão avaliados de acordo com critérios a serem estabelecidos pelo professor da disciplina,
-considerando o que é pedido no enunciado e o que foi realizado com sucesso pelo sistema. Também
-serão avaliadas a modelagem do sistema (correta criação das classes necessárias, com seus atributos e
-métodos, encapsulamento, e correto estabelecimento de relações entre as classes) e sua implementação
-de acordo com os conceitos de orientação a objetos e arquitetura multicamada.
+## Desenvolvimento e apresentação
 
-• Trabalhos copiados resultarão em nota zero para todos os alunos envolvidos.
+- Trabalho individual ou em grupo de até **3 alunos**.
+- Apresentação realizada no laboratório.
+- Todos os integrantes devem estar presentes e aptos a responder às perguntas.
+- O código apresentado deve ser o mesmo entregue ao professor.
+- A configuração da máquina, do ambiente e do banco de dados é responsabilidade do grupo.
+- O sistema deve estar pronto para execução no dia da apresentação.
 
-F) Entrega do trabalho:
+## Critérios de avaliação
 
-• Todos os arquivos necessários a execução do sistema, bem como os arquivos-fonte, scripts de banco de
-dados e os arquivos de documentação, deverão ser empacotados em um único arquivo (.zip) e submetidos
-através do sistema Moodle até a data de entrega.
+Serão considerados:
 
-• Devem fazer parte da documentação pelo menos:
+- Atendimento às funcionalidades e aos requisitos do enunciado.
+- Modelagem e implementação orientadas a objetos.
+- Separação de responsabilidades e arquitetura multicamada.
+- Aplicação dos padrões de projeto exigidos.
+- Funcionamento correto do sistema.
+- Conhecimento dos integrantes sobre a solução.
 
-o Diagrama de classes do sistema. O diagrama de classes deverá ser entregue junto com
-documentação em texto salientando os pontos onde foram utilizados padrões de projeto na
-implementação da solução. É importante que as classes estejam agrupadas em pacotes de acordo
-com a arquitetura do sistema.
+### Penalidades previstas
 
-o Diagrama da base relacional do sistema.
+- Sistema que não possa ser executado ou apresentado: **nota zero**.
+- Erros de sintaxe ou compilação: **nota zero**.
+- Erros de semântica: redução da nota.
+- Mensagens de erro durante a execução, mesmo sem interromper a aplicação: descontos na nota.
+- Ausência ou respostas insatisfatórias de integrantes: descontos na nota.
+- Trabalhos copiados: **nota zero para todos os envolvidos**.
 
-o Os diagramas devem estar disponíveis em imagens com resolução suficiente e de fácil visualização.
-Não serão aceitos diagramas que estejam em formato original da ferramenta de desenho (como Visio,
-Astah e outros).
+## Entrega
 
-• Não serão aceitos trabalhos enviados por correio eletrônico.
+Enviar pelo **Moodle**, até **30/11/2026**, um único arquivo `.zip` contendo:
 
-• Não serão aceitos trabalhos enviados fora do prazo estabelecido.
+- Código-fonte.
+- Arquivos necessários à execução.
+- Scripts do banco de dados, incluindo a carga inicial.
+- Documentação textual.
+- Diagrama de classes em imagem.
+- Diagrama do banco de dados em imagem.
+
+Não serão aceitas entregas por e-mail ou fora do prazo.
