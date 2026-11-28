@@ -1,33 +1,126 @@
 import dominio.Ticket;
+import service.TicketService;
 
-public class Main { 
+import java.time.LocalDateTime;
+
+public class Main {
 
     public static void main(String[] args) {
 
-        Ticket ticket1 = new Ticket("001", "ABC123");
-        Ticket ticket2 = new Ticket("002", "ABC456");
+        TicketService service =
+                new TicketService();
 
-        
-        System.out.println(ticket1.getCodigo());
-        System.out.println(ticket1.getPlaca());
-        System.out.println(ticket1.getDataHoraEntrada());
+        Ticket ticket =
+                service.emitirTicket(
+                        "001",
+                        "ABC123"
+                );
 
-        System.out.println(ticket2.getCodigo());
-        System.out.println(ticket2.getPlaca());
-        System.out.println(ticket2.getDataHoraEntrada());
+        LocalDateTime entrada =
+                ticket.getDataHoraEntrada();
 
-  
-        System.out.println(ticket1.valorPagamento(ticket1.getDataHoraEntrada().plusMinutes(10)));
-        System.out.println(ticket1.valorPagamento(ticket1.getDataHoraEntrada().plusMinutes(60)));
-        System.out.println(ticket1.valorPagamento(ticket1.getDataHoraEntrada().plusMinutes(62)));
-        System.out.println(ticket1.valorPagamento(ticket1.getDataHoraEntrada().plusMinutes(100)));
+        System.out.println(
+                "Código: " + ticket.getCodigo()
+        );
 
+        System.out.println(
+                "Placa: " + ticket.getPlaca()
+        );
 
-        System.out.println(ticket1.isPago()); // false
+        System.out.println(
+                "Entrada: " + entrada
+        );
 
-        ticket1.registrarPagamento();
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(10),
+                "10 minutos"
+        );
 
-        System.out.println(ticket1.isPago()); // true
- }
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(15),
+                "15 minutos"
+        );
+
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(16),
+                "16 minutos"
+        );
+
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(60),
+                "60 minutos"
+        );
+
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(61),
+                "61 minutos"
+        );
+
+        testarValor(
+                service,
+                ticket,
+                entrada.plusMinutes(100),
+                "100 minutos"
+        );
+
+        System.out.println();
+
+        System.out.println(
+                "Pode sair com 10 minutos e sem pagar? "
+                        + service.validarSaida(
+                                ticket,
+                                entrada.plusMinutes(10)
+                        )
+        );
+
+        System.out.println(
+                "Pode sair com 20 minutos e sem pagar? "
+                        + service.validarSaida(
+                                ticket,
+                                entrada.plusMinutes(20)
+                        )
+        );
+
+        service.registrarPagamento(ticket);
+
+        System.out.println(
+                "Ticket pago: " + ticket.isPago()
+        );
+
+        System.out.println(
+                "Pode sair depois de pagar? "
+                        + service.validarSaida(
+                                ticket,
+                                entrada.plusMinutes(20)
+                        )
+        );
+    }
+
+    private static void testarValor(
+            TicketService service,
+            Ticket ticket,
+            LocalDateTime horarioSaida,
+            String descricao
+    ) {
+
+        double valor =
+                service.consultarValor(
+                        ticket,
+                        horarioSaida
+                );
+
+        System.out.println(
+                descricao + ": R$ " + valor
+        );
+    }
 }
-
