@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Caixa')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu('caixa')}"></header>
+
+<main class="conteudo">
+    <h1>Caixa de cobrança</h1>
+
+    <form class="busca" method="get" th:action="@{/caixa}">
+        <label for="codigo">Código do ticket</label>
+        <input id="codigo" name="codigo" type="text" th:value="${codigo}"
+               placeholder="Ex.: K7M2Q9X4BC" autocomplete="off" required autofocus>
+        <button type="submit">Consultar</button>
+    </form>
+
+    <div class="alerta sucesso" th:if="${mensagem}" th:text="${mensagem}"></div>
+    <div class="alerta erro" th:if="${erroPagamento}" th:text="${erroPagamento}"></div>
+    <div class="alerta erro" th:if="${erro}" th:text="${erro}"></div>
+
+    <section class="painel" th:if="${cobranca}" th:object="${cobranca}">
+        <div class="painel-topo">
+            <div>
+                <span class="rotulo">Ticket</span>
+                <strong class="codigo" th:text="*{codigoTicket}">CODIGO</strong>
+            </div>
+            <span class="selo pago" th:if="*{pago}">Pago</span>
+            <span class="selo cortesia" th:if="*{cortesia}">Cortesia</span>
+            <span class="selo encerrado" th:unless="*{aberto}">Saída registrada</span>
+        </div>
+
+        <dl class="dados">
+            <dt>Placa</dt>
+            <dd th:text="*{placa}">ABC1D23</dd>
+            <dt>Entrada</dt>
+            <dd th:text="*{#temporals.format(dataHoraEntrada, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</dd>
+            <dt th:text="*{aberto} ? 'Permanência até agora' : 'Permanência'">Permanência</dt>
+            <dd th:text="*{permanenciaFormatada}">1h 10min</dd>
+        </dl>
+
+        <div class="valor">
+            <span class="rotulo">Valor devido</span>
+            <strong th:text="'R$ ' + *{#numbers.formatDecimal(valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+        </div>
+
+        <form th:if="*{podePagar}" class="pagamento" method="post" th:action="@{/caixa/pagar}">
+            <input type="hidden" name="codigo" th:value="*{codigoTicket}">
+            <label for="forma">Forma de pagamento</label>
+            <select id="forma" name="forma" required>
+                <option value="">Selecione...</option>
+                <option th:each="f : ${formas}" th:value="${f.name()}" th:text="${f.descricao}">Pix</option>
+            </select>
+            <button type="submit">Registrar pagamento e liberar ticket</button>
+        </form>
+
+        <p class="obs" th:if="*{aberto and cortesia}">
+            Dentro dos 15 minutos de cortesia: a saída é liberada sem pagamento.
+        </p>
+    </section>
+
+    <section class="painel" th:if="${abertos != null and !abertos.isEmpty()}">
+        <h2>Tickets em aberto</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Placa</th>
+                <th>Entrada</th>
+                <th>Permanência</th>
+                <th>Valor devido</th>
+                <th>Situação</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="t : ${abertos}">
+                <td><a th:href="@{/caixa(codigo=${t.codigoTicket})}" th:text="${t.codigoTicket}">COD</a></td>
+                <td th:text="${t.placa}">ABC1D23</td>
+                <td th:text="${#temporals.format(t.dataHoraEntrada, 'dd/MM HH:mm')}">01/01 10:00</td>
+                <td th:text="${t.permanenciaFormatada}">10min</td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(t.valorDevido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                <td th:text="${t.pago} ? 'Pago' : (${t.cortesia} ? 'Cortesia' : 'A pagar')">A pagar</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

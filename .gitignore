@@ -1,0 +1,9 @@
+target/
+*.class
+*.log
+.idea/
+.vscode/
+.github/modernize/
+*.iml
+.DS_Store
+Thumbs.db

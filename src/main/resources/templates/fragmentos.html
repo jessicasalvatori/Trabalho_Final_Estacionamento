@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Estacionamento'">Estacionamento</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+
+<body>
+
+<header th:fragment="menu(ativo)" class="topo">
+    <a class="marca" th:href="@{/}">Estacionamento</a>
+    <nav>
+        <a th:href="@{/caixa}" th:classappend="${ativo == 'caixa'} ? 'ativo'">Caixa</a>
+        <a th:href="@{/gerencial}" th:classappend="${ativo == 'gerencial'} ? 'ativo'">Gerencial</a>
+        <a th:href="@{/cancelas}" th:classappend="${ativo == 'cancelas'} ? 'ativo'">Simulador de cancelas</a>
+    </nav>
+</header>
+
+</body>
+</html>

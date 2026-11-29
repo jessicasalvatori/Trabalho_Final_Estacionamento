@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Gerencial')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu('gerencial')}"></header>
+
+<main class="conteudo">
+    <h1>Módulo gerencial</h1>
+    <p class="sub">Valor recebido em pagamentos de estadia e número de tickets cortesia.</p>
+
+    <form class="filtro" method="get" th:action="@{/gerencial}">
+        <div class="abas" role="radiogroup" aria-label="Filtrar por">
+            <label><input type="radio" name="tipo" value="dia" th:checked="${tipo == 'dia'}"> Por dia</label>
+            <label><input type="radio" name="tipo" value="mes" th:checked="${tipo == 'mes'}"> Por mês</label>
+        </div>
+        <div class="campo campo-dia">
+            <label for="data">Dia</label>
+            <input id="data" name="data" type="date" th:value="${data}">
+        </div>
+        <div class="campo campo-mes">
+            <label for="mes">Mês</label>
+            <input id="mes" name="mes" type="month" th:value="${mes}">
+        </div>
+        <button type="submit">Consultar</button>
+    </form>
+
+    <div class="alerta erro" th:if="${erro}" th:text="${erro}"></div>
+
+    <th:block th:if="${relatorio}" th:object="${relatorio}">
+
+        <h2 class="periodo" th:text="*{periodo}">Novembro de 2026</h2>
+
+        <div class="indicadores">
+            <div class="indicador">
+                <span class="rotulo">Total recebido</span>
+                <strong th:text="'R$ ' + *{#numbers.formatDecimal(totalRecebido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            </div>
+            <div class="indicador">
+                <span class="rotulo">Tickets cortesia</span>
+                <strong th:text="*{quantidadeCortesias}">0</strong>
+            </div>
+            <div class="indicador">
+                <span class="rotulo">Pagamentos</span>
+                <strong th:text="*{quantidadePagamentos}">0</strong>
+            </div>
+            <div class="indicador">
+                <span class="rotulo">Valor médio por pagamento</span>
+                <strong th:text="'R$ ' + *{#numbers.formatDecimal(ticketMedio, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</strong>
+            </div>
+        </div>
+
+        <section class="painel">
+            <h2 th:text="*{tipo == 'MES'} ? 'Movimento por dia' : 'Movimento por hora'">Movimento</h2>
+
+            <p class="sub" th:if="*{vazio}">Nenhum pagamento ou cortesia no período.</p>
+
+            <table th:unless="*{vazio}">
+                <thead>
+                <tr>
+                    <th th:text="*{tipo == 'MES'} ? 'Dia' : 'Horário'">Período</th>
+                    <th class="num">Total recebido</th>
+                    <th class="num">Pagamentos</th>
+                    <th class="num">Cortesias</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="linha : *{detalhamento}">
+                    <td th:text="${linha.rotulo}">01/11 (dom)</td>
+                    <td class="num" th:text="'R$ ' + ${#numbers.formatDecimal(linha.totalRecebido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                    <td class="num" th:text="${linha.quantidadePagamentos}">0</td>
+                    <td class="num" th:text="${linha.quantidadeCortesias}">0</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th>Total</th>
+                    <th class="num" th:text="'R$ ' + *{#numbers.formatDecimal(totalRecebido, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</th>
+                    <th class="num" th:text="*{quantidadePagamentos}">0</th>
+                    <th class="num" th:text="*{quantidadeCortesias}">0</th>
+                </tr>
+                </tfoot>
+            </table>
+        </section>
+    </th:block>
+</main>
+
+<script>
+    // Mostra só o campo do filtro escolhido (dia ou mês)
+    (function () {
+        const form = document.querySelector('.filtro');
+        function atualizar() {
+            const tipo = form.querySelector('input[name="tipo"]:checked').value;
+            form.querySelector('.campo-dia').hidden = tipo !== 'dia';
+            form.querySelector('.campo-mes').hidden = tipo !== 'mes';
+            form.querySelector('#data').disabled = tipo !== 'dia';
+            form.querySelector('#mes').disabled = tipo !== 'mes';
+        }
+        form.querySelectorAll('input[name="tipo"]').forEach(function (r) {
+            r.addEventListener('change', atualizar);
+        });
+        atualizar();
+    })();
+</script>
+</body>
+</html>

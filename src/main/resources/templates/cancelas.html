@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Simulador de cancelas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu('cancelas')}"></header>
+
+<main class="conteudo">
+    <h1>Simulador de cancelas</h1>
+    <p class="sub">Esta página faz o papel das cancelas: chama os endpoints do serviço web
+        <code>POST /api/entrada</code> e <code>POST /api/saida/validar</code>.</p>
+
+    <div class="duas-colunas">
+        <section class="painel">
+            <h2>Cancela de entrada</h2>
+            <form id="form-entrada">
+                <label for="placa-entrada">Placa do veículo</label>
+                <input id="placa-entrada" type="text" placeholder="ABC1D23" maxlength="8" required>
+                <button type="submit">Emitir ticket</button>
+            </form>
+            <div id="resultado-entrada" class="resultado"></div>
+        </section>
+
+        <section class="painel">
+            <h2>Cancela de saída</h2>
+            <form id="form-saida">
+                <label for="valor-saida">Código do ticket ou placa</label>
+                <input id="valor-saida" type="text" placeholder="Código ou placa" required>
+                <div class="opcoes">
+                    <label><input type="radio" name="tipo" value="codigo" checked> Código</label>
+                    <label><input type="radio" name="tipo" value="placa"> Placa</label>
+                </div>
+                <button type="submit">Validar saída</button>
+            </form>
+            <div id="resultado-saida" class="resultado"></div>
+        </section>
+    </div>
+</main>
+
+<script>
+    function mostrar(elemento, classe, html) {
+        elemento.className = 'resultado ' + classe;
+        elemento.innerHTML = html;
+    }
+
+    function escapar(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto == null ? '' : String(texto);
+        return div.innerHTML;
+    }
+
+    async function enviar(url, corpo) {
+        const resposta = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(corpo)
+        });
+        const dados = await resposta.json();
+        return {ok: resposta.ok, dados: dados};
+    }
+
+    document.getElementById('form-entrada').addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+        const saida = document.getElementById('resultado-entrada');
+        const placa = document.getElementById('placa-entrada').value;
+        try {
+            const r = await enviar('/api/entrada', {placa: placa});
+            if (r.ok) {
+                const entrada = new Date(r.dados.dataHoraEntrada).toLocaleString('pt-BR');
+                mostrar(saida, 'sucesso',
+                    '<strong>Cancela aberta.</strong> Ticket emitido:' +
+                    '<div class="codigo grande">' + escapar(r.dados.codigo) + '</div>' +
+                    'Placa ' + escapar(r.dados.placa) + ' · entrada ' + escapar(entrada));
+                document.getElementById('valor-saida').value = r.dados.codigo;
+            } else {
+                mostrar(saida, 'erro', escapar(r.dados.erro));
+            }
+        } catch (e) {
+            mostrar(saida, 'erro', 'Não foi possível contatar o serviço.');
+        }
+    });
+
+    document.getElementById('form-saida').addEventListener('submit', async function (evento) {
+        evento.preventDefault();
+        const saida = document.getElementById('resultado-saida');
+        const valor = document.getElementById('valor-saida').value;
+        const tipo = document.querySelector('input[name="tipo"]:checked').value;
+        const corpo = tipo === 'codigo' ? {codigoTicket: valor} : {placa: valor};
+        try {
+            const r = await enviar('/api/saida/validar', corpo);
+            if (!r.ok) {
+                mostrar(saida, 'erro', escapar(r.dados.erro));
+            } else if (r.dados.liberada) {
+                mostrar(saida, 'sucesso', '<strong>Cancela aberta.</strong> ' + escapar(r.dados.mensagem));
+            } else {
+                let html = '<strong>Cancela fechada.</strong> ' + escapar(r.dados.mensagem);
+                if (Number(r.dados.valorDevido) > 0) {
+                    html += '<br>Valor devido: R$ ' +
+                        Number(r.dados.valorDevido).toLocaleString('pt-BR', {minimumFractionDigits: 2}) +
+                        ' (dirija-se ao caixa).';
+                }
+                mostrar(saida, 'erro', html);
+            }
+        } catch (e) {
+            mostrar(saida, 'erro', 'Não foi possível contatar o serviço.');
+        }
+    });
+</script>
+</body>
+</html>

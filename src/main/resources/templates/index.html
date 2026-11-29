@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Início')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu('inicio')}"></header>
+
+<main class="conteudo">
+    <h1>Controle de estacionamento</h1>
+    <p class="sub">Escolha o módulo:</p>
+
+    <div class="cartoes">
+        <a class="cartao" th:href="@{/caixa}">
+            <h2>Caixa de cobrança</h2>
+            <p>Consultar o valor devido de um ticket e registrar o pagamento.</p>
+        </a>
+        <a class="cartao" th:href="@{/gerencial}">
+            <h2>Gerencial</h2>
+            <p>Total recebido e tickets cortesia, filtrando por dia ou por mês.</p>
+        </a>
+        <a class="cartao" th:href="@{/cancelas}">
+            <h2>Simulador de cancelas</h2>
+            <p>Emitir ticket na entrada e validar a saída pelo serviço web.</p>
+        </a>
+    </div>
+</main>
+</body>
+</html>

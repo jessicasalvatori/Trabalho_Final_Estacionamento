@@ -1,59 +1,74 @@
-package service;
+package br.com.estacionamento.service;
 
-import dominio.Ticket;
+import br.com.estacionamento.dominio.Ticket;
+import br.com.estacionamento.excecao.RegraNegocioException;
+import br.com.estacionamento.excecao.TicketNaoEncontradoException;
+import br.com.estacionamento.persistencia.TicketRepository;
 
-import java.time.LocalDateTime;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
+
+@Service
 public class TicketService {
 
-    public Ticket emitirTicket(String codigo, String placa) {
+    private static final String ALFABETO_CODIGO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final int TAMANHO_CODIGO = 10;
+
+    private final TicketRepository ticketRepository;
+    private final SecureRandom random = new SecureRandom();
+
+    public TicketService(TicketRepository ticketRepository) {
+
+        if (ticketRepository == null) {
+            throw new IllegalArgumentException("O repositório de tickets é obrigatório.");
+        }
+
+        this.ticketRepository = ticketRepository;
+    }
+
+    @Transactional
+    public Ticket emitirTicket(String placa) {
+
+        String placaValidada = Ticket.validarPlaca(placa);
+
+        if (ticketRepository.buscarAbertoPorPlaca(placaValidada).isPresent()) {
+            throw new RegraNegocioException(
+                    "Já existe um ticket em aberto para a placa " + placaValidada + "."
+            );
+        }
+
+        Ticket ticket = new Ticket(gerarCodigoUnico(), placaValidada);
+
+        ticketRepository.salvar(ticket);
+
+        return ticket;
+    }
+
+    @Transactional(readOnly = true)
+    public Ticket buscarPorCodigo(String codigo) {
 
         if (codigo == null || codigo.isBlank()) {
-            throw new IllegalArgumentException(
-                    "O código do ticket é obrigatório."
-            );
+            throw new RegraNegocioException("O código do ticket é obrigatório.");
         }
 
-        if (placa == null || placa.isBlank()) {
-            throw new IllegalArgumentException(
-                    "A placa do veículo é obrigatória."
-            );
-        }
-
-        return new Ticket(codigo, placa);
+        return ticketRepository.buscarPorCodigo(codigo.trim())
+                .orElseThrow(() -> new TicketNaoEncontradoException(codigo.trim()));
     }
 
-    public double consultarValor(
-            Ticket ticket,
-            LocalDateTime horarioSaida
-    ) {
-        validarTicket(ticket);
+    private String gerarCodigoUnico() {
 
-        return ticket.calcularValor(horarioSaida);
-    }
+        String codigo;
 
-    public void registrarPagamento(Ticket ticket) {
+        do {
+            StringBuilder sb = new StringBuilder(TAMANHO_CODIGO);
+            for (int i = 0; i < TAMANHO_CODIGO; i++) {
+                sb.append(ALFABETO_CODIGO.charAt(random.nextInt(ALFABETO_CODIGO.length())));
+            }
+            codigo = sb.toString();
+        } while (ticketRepository.existeCodigo(codigo));
 
-        validarTicket(ticket);
-
-        ticket.registrarPagamento();
-    }
-
-    public boolean validarSaida(
-            Ticket ticket,
-            LocalDateTime horarioSaida
-    ) {
-        validarTicket(ticket);
-
-        return ticket.podeSair(horarioSaida);
-    }
-
-    private void validarTicket(Ticket ticket) {
-
-        if (ticket == null) {
-            throw new IllegalArgumentException(
-                    "O ticket não pode ser nulo."
-            );
-        }
+        return codigo;
     }
 }

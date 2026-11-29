@@ -1,0 +1,7 @@
+# Mantém fim de linha LF no repositório (evita "arquivo inteiro alterado" entre Windows e Linux/Mac)
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.jpg binary
